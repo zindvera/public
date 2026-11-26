@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Acquisition Strategy</title>
+  <style>
+    :root {
+      --bg: #f8f9fa;
+      --surface: #ffffff;
+      --text: #18181b;
+      --muted: #52525b;
+      --border: #e4e4e7;
+      --accent: #0f766e;
+      --very-imp-bg: #ecfdf5;
+      --very-imp-text: #065f46;
+      --imp-bg: #f0f9ff;
+      --imp-text: #075985;
+      --not-req-bg: #f4f4f5;
+      --not-req-text: #71717a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 2.5rem 1.25rem;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 2.25rem;
+    }
+
+    header h1 {
+      font-size: 1.85rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.35rem;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .section-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+    }
+
+    /* Overview Table */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow-x: auto;
+      margin-bottom: 3rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 580px;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 0.95rem 1.15rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+
+    th {
+      background-color: #fafafa;
+      font-weight: 600;
+      color: var(--muted);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .brand-cell {
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .tag-very {
+      background: var(--very-imp-bg);
+      color: var(--very-imp-text);
+    }
+
+    .tag-imp {
+      background: var(--imp-bg);
+      color: var(--imp-text);
+    }
+
+    .tag-none {
+      background: var(--not-req-bg);
+      color: var(--not-req-text);
+    }
+
+    /* Detailed Brand Cards */
+    .brand-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .brand-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem 1.75rem;
+    }
+
+    .brand-header {
+      margin-bottom: 1.1rem;
+      padding-bottom: 0.9rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-header h2 {
+      font-size: 1.22rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin-bottom: 0.25rem;
+    }
+
+    .brand-header p {
+      font-size: 0.93rem;
+      color: var(--muted);
+    }
+
+    .pillars {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .pillars li {
+      font-size: 0.94rem;
+      color: var(--text);
+    }
+
+    .pillar-title {
+      font-weight: 600;
+      margin-right: 0.35rem;
+    }
+
+    .pillars .tag {
+      margin-right: 0.4rem;
+      vertical-align: middle;
+    }
+
+    /* Mobile Adjustments */
+    @media (max-width: 640px) {
+      body {
+        padding: 1.5rem 1rem;
+      }
+
+      header h1 {
+        font-size: 1.45rem;
+      }
+
+      .brand-card {
+        padding: 1.25rem 1.15rem;
+      }
+
+      th, td {
+        padding: 0.75rem 0.85rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Customer Acquisition Strategy</h1>
+      <p>Channel priority matrix and execution plan across Direct Reach, Directory Discovery, and Partnership.</p>
+    </header>
+
+    <div class="section-label">Priority Overview</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Brand</th>
+            <th>Direct Reach</th>
+            <th>Directory Discovery</th>
+            <th>Partnership</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="brand-cell">1. FegoName</td>
+            <td><span class="tag tag-very">Very Important</span></td>
+            <td><span class="tag tag-imp">Important</span></td>
+            <td><span class="tag tag-none">Not Required</span></td>
+          </tr>
+          <tr>
+            <td class="brand-cell">2. ScrollStrike &amp; Lite</td>
+            <td><span class="tag tag-imp">Important</span></td>
+            <td><span class="tag tag-imp">Important</span></td>
+            <td><span class="tag tag-none">Not Required</span></td>
+          </tr>
+          <tr>
+            <td class="brand-cell">3. Biztarting</td>
+            <td><span class="tag tag-none">Not Required</span></td>
+            <td><span class="tag tag-imp">Important</span></td>
+            <td><span class="tag tag-very">Very Important</span></td>
+          </tr>
+          <tr>
+            <td class="brand-cell">4. FegoWall</td>
+            <td><span class="tag tag-none">Not Required</span></td>
+            <td><span class="tag tag-very">Very Important</span></td>
+            <td><span class="tag tag-imp">Important</span></td>
+          </tr>
+          <tr>
+            <td class="brand-cell">5. MockOverflow</td>
+            <td><span class="tag tag-very">Very Important</span></td>
+            <td><span class="tag tag-imp">Important</span></td>
+            <td><span class="tag tag-imp">Important</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section-label">Brand Execution Breakdown</div>
+    <div class="brand-list">
+
+      <!-- 1. FegoName -->
+      <section class="brand-card">
+        <div class="brand-header">
+          <h2>1. FegoName</h2>
+          <p>Unique, untaken brand and product name generator for freelancers and agencies serving clients.</p>
+        </div>
+        <ul class="pillars">
+          <li>
+            <span class="pillar-title">Direct Reach:</span>
+            <span class="tag tag-very">Very Important</span>
+            Cold email, LinkedIn, Facebook group posts, and portfolio outreach to freelancers and branding agencies.
+          </li>
+          <li>
+            <span class="pillar-title">Directory Discovery:</span>
+            <span class="tag tag-imp">Important</span>
+            List on Product Hunt and free launchpads mainly for initial views, testing, and feedback.
+          </li>
+          <li>
+            <span class="pillar-title">Partnership:</span>
+            <span class="tag tag-none">Not Required</span>
+            Target audience is too niche for broad affiliate or blog partnerships.
+          </li>
+        </ul>
+      </section>
+
+      <!-- 2. ScrollStrike & ScrollStrike Lite -->
+      <section class="brand-card">
+        <div class="brand-header">
+          <h2>2. ScrollStrike &amp; ScrollStrike Lite</h2>
+          <p>Free Gutenberg inline text-highlighter (ScrollStrike Lite) funneling organic users to the conversion-focused ScrollStrike plugin (floating callout tooltips &amp; Focus Mode).</p>
+        </div>
+        <ul class="pillars">
+          <li>
+            <span class="pillar-title">Direct Reach:</span>
+            <span class="tag tag-imp">Important</span>
+            Directly email WordPress blog owners introducing free ScrollStrike Lite and its visual engagement benefit.
+          </li>
+          <li>
+            <span class="pillar-title">Directory Discovery:</span>
+            <span class="tag tag-imp">Important</span>
+            Capture organic WordPress.org directory searches for "highlight text" and "animated text" via Lite to funnel users to main ScrollStrike, and list both plugins on Product Hunt and similar launchpads.
+          </li>
+          <li>
+            <span class="pillar-title">Partnership:</span>
+            <span class="tag tag-none">Not Required</span>
+            Not a primary growth lever for this plugin.
+          </li>
+        </ul>
+      </section>
+
+      <!-- 3. Biztarting -->
+      <section class="brand-card">
+        <div class="brand-header">
+          <h2>3. Biztarting</h2>
+          <p>Solopreneur and developer launch suite combining untaken Product Name AI (credit packs) with 4 downstream launch tools (BYOK Groq API).</p>
+        </div>
+        <ul class="pillars">
+          <li>
+            <span class="pillar-title">Direct Reach:</span>
+            <span class="tag tag-none">Not Required</span>
+            Skip 1-on-1 outbound outreach in favor of scalable embeds and directories.
+          </li>
+          <li>
+            <span class="pillar-title">Directory Discovery:</span>
+            <span class="tag tag-imp">Important</span>
+            List on Product Hunt and solopreneur/startup directories so founders building new projects discover it organically.
+          </li>
+          <li>
+            <span class="pillar-title">Partnership:</span>
+            <span class="tag tag-very">Very Important</span>
+            Provide an embeddable iframe widget (3 free names + "Show more" redirect) to branding and naming blogs with a Gumroad affiliate commission on plan purchases.
+          </li>
+        </ul>
+      </section>
+
+      <!-- 4. FegoWall -->
+      <section class="brand-card">
+        <div class="brand-header">
+          <h2>4. FegoWall</h2>
+          <p>iOS &amp; Android minimalist lock-screen studio where users type any name to live-preview monogram, calligraphy signature, and fine-line designs on an iPhone lock screen, with a Free Preview download or 4K HD paid upgrade.</p>
+        </div>
+        <ul class="pillars">
+          <li>
+            <span class="pillar-title">Direct Reach:</span>
+            <span class="tag tag-none">Not Required</span>
+            Low-ticket B2C consumer impulse product; 1-on-1 cold outreach does not scale.
+          </li>
+          <li>
+            <span class="pillar-title">Directory Discovery:</span>
+            <span class="tag tag-very">Very Important</span>
+            Visual discovery via Pinterest, Instagram Reels, and TikTok demos, programmatic name SEO pages, and launchpads.
+          </li>
+          <li>
+            <span class="pillar-title">Partnership:</span>
+            <span class="tag tag-imp">Important</span>
+            Embeddable preview widgets on aesthetic/name blogs and collaborations with iPhone setup and stationery creators, rewarding both bloggers and creators with a Gumroad affiliate commission on 4K HD purchases.
+          </li>
+        </ul>
+      </section>
+
+      <!-- 5. MockOverflow -->
+      <section class="brand-card">
+        <div class="brand-header">
+          <h2>5. MockOverflow</h2>
+          <p>Browser-based AR wall-art and sticker camera-view preview link generator for Etsy, Shopify, and WooCommerce sellers, monetized via annual slot plans ($20–$100/year) on Gumroad.</p>
+        </div>
+        <ul class="pillars">
+          <li>
+            <span class="pillar-title">Direct Reach:</span>
+            <span class="tag tag-very">Very Important</span>
+            Message Etsy, Shopify, and wall-art sellers directly with a pre-built live camera preview link of their own poster.
+          </li>
+          <li>
+            <span class="pillar-title">Directory Discovery:</span>
+            <span class="tag tag-imp">Important</span>
+            List on Product Hunt and e-commerce/Shopify tool directories, alongside sharing visual phone-camera demo clips.
+          </li>
+          <li>
+            <span class="pillar-title">Partnership:</span>
+            <span class="tag tag-imp">Important</span>
+            Offer Gumroad affiliate commissions to Print-on-Demand (POD) YouTubers, Etsy coaches, and e-commerce bloggers.
+          </li>
+        </ul>
+      </section>
+
+    </div>
+  </div>
+</body>
+</html>
