@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brand Finance Sheet</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-container {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .print-table-wrap {
+        box-shadow: none !important;
+        border: 1px solid #d1d5db !important;
+        border-radius: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-white text-gray-900 min-h-screen">
+
+  <!-- Top Controls Bar -->
+  <header class="no-print border-b border-gray-200 bg-gray-50/80 sticky top-0 z-20">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Brand, Month, Goal & Conversion Rate Controls -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <select
+          id="brandSelect"
+          aria-label="Select Brand"
+          class="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900"
+        >
+          <option value="Biztarting">Biztarting</option>
+          <option value="FegoName">FegoName</option>
+          <option value="FegoPics">FegoPics</option>
+          <option value="MockOverflow">MockOverflow</option>
+          <option value="FegoWall">FegoWall</option>
+        </select>
+
+        <input
+          type="text"
+          id="customBrandInput"
+          placeholder="Brand name"
+          class="hidden rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-900 w-36 focus:outline-none focus:ring-2 focus:ring-gray-900"
+        />
+
+        <input
+          type="month"
+          id="monthInput"
+          aria-label="Select Month"
+          class="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-900"
+        />
+
+        <div class="flex items-center gap-1.5 bg-white border border-gray-300 rounded-md px-2.5 py-1.5">
+          <span class="text-xs text-gray-500">Goal $</span>
+          <input
+            type="number"
+            id="goalInput"
+            min="0"
+            step="any"
+            placeholder="0"
+            class="w-20 text-sm font-medium text-gray-900 focus:outline-none"
+          />
+        </div>
+
+        <div class="flex items-center gap-1.5 bg-white border border-gray-300 rounded-md px-2.5 py-1.5" title="Live INR per 1 USD conversion rate">
+          <span class="text-xs text-gray-500">1$ = ₹</span>
+          <input
+            type="number"
+            id="rateInput"
+            min="1"
+            step="any"
+            value="92.94"
+            class="w-16 text-sm font-medium text-gray-900 focus:outline-none"
+          />
+          <button
+            type="button"
+            id="refreshRateBtn"
+            title="Fetch live USD to INR rate"
+            class="text-xs text-gray-500 hover:text-gray-900 cursor-pointer"
+          >
+            ↻
+          </button>
+          <span id="rateStatus" class="text-[10px] font-medium text-gray-400"></span>
+        </div>
+      </div>
+
+      <!-- Top Right: Clear & Download Table -->
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          id="clearBtn"
+          class="px-3 py-1.5 text-xs font-medium text-gray-600 hover:text-red-600 border border-gray-300 bg-white rounded-md transition cursor-pointer"
+        >
+          Clear
+        </button>
+        <button
+          type="button"
+          id="downloadBtn"
+          class="px-4 py-1.5 text-sm font-semibold text-white bg-gray-900 hover:bg-gray-800 rounded-md transition flex items-center gap-1.5 cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          Download Table
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Table Sheet -->
+  <main class="print-container max-w-5xl mx-auto px-4 sm:px-6 py-6">
+
+    <!-- Sheet Header & Live Summary Strip -->
+    <div class="flex flex-wrap items-end justify-between gap-4 pb-4 mb-4 border-b border-gray-200">
+      <div>
+        <h1 id="sheetTitle" class="text-xl font-bold text-gray-900">Biztarting</h1>
+        <p id="sheetSubtitle" class="text-xs text-gray-500 mt-0.5">December 2026 • Monthly Ledger</p>
+      </div>
+
+      <!-- Auto-Calculated Summary Numbers -->
+      <div class="flex flex-wrap items-center gap-5 text-sm">
+        <div>
+          <span class="text-xs text-gray-500 block">Goal</span>
+          <span id="sumGoal" class="font-semibold text-gray-900">$0.00</span>
+        </div>
+        <div>
+          <span class="text-xs text-gray-500 block">Income</span>
+          <span id="sumIncome" class="font-semibold text-emerald-700">$0.00</span>
+        </div>
+        <div>
+          <span class="text-xs text-gray-500 block">Expenses</span>
+          <span id="sumExpense" class="font-semibold text-rose-700">$0.00</span>
+        </div>
+        <div class="pl-4 border-l border-gray-200">
+          <span class="text-xs text-gray-500 block">Net Profit</span>
+          <span id="sumNet" class="text-base font-bold text-gray-900">$0.00</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Simple Inline Add-Row Bar (Hidden in PDF) -->
+    <div id="addRowBar" class="no-print grid grid-cols-1 sm:grid-cols-12 gap-2 mb-4 bg-gray-50 p-2.5 rounded-lg border border-gray-200">
+      <div class="sm:col-span-2">
+        <input
+          type="date"
+          id="rowDate"
+          aria-label="Date"
+          class="w-full rounded border border-gray-300 bg-white px-2.5 py-1.5 text-sm text-gray-800 focus:outline-none focus:ring-1 focus:ring-gray-900"
+        />
+      </div>
+
+      <div class="sm:col-span-4">
+        <input
+          type="text"
+          id="rowDesc"
+          placeholder="Item description (e.g. Domain 1 yr)"
+          class="w-full rounded border border-gray-300 bg-white px-2.5 py-1.5 text-sm text-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
+        />
+      </div>
+
+      <div class="sm:col-span-2">
+        <select
+          id="rowType"
+          aria-label="Type"
+          class="w-full rounded border border-gray-300 bg-white px-2.5 py-1.5 text-sm font-medium text-gray-800 focus:outline-none focus:ring-1 focus:ring-gray-900"
+        >
+          <option value="expense">Expense (-)</option>
+          <option value="income">Income (+)</option>
+        </select>
+      </div>
+
+      <div class="sm:col-span-3 flex gap-1.5">
+        <select
+          id="rowCurrency"
+          aria-label="Currency"
+          class="rounded border border-gray-300 bg-white px-2 py-1.5 text-sm font-medium text-gray-800 focus:outline-none focus:ring-1 focus:ring-gray-900"
+        >
+          <option value="USD">USD ($)</option>
+          <option value="INR">INR (₹)</option>
+        </select>
+        <input
+          type="number"
+          id="rowAmount"
+          min="0"
+          step="any"
+          placeholder="Amount"
+          class="w-full rounded border border-gray-300 bg-white px-2.5 py-1.5 text-sm text-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
+        />
+      </div>
+
+      <div class="sm:col-span-1">
+        <button
+          type="button"
+          id="addRowBtn"
+          class="w-full h-full py-1.5 px-3 bg-gray-900 hover:bg-gray-800 text-white text-sm font-medium rounded transition cursor-pointer"
+        >
+          Add
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Financial Table -->
+    <div class="print-table-wrap border border-gray-300 rounded-lg overflow-hidden">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-gray-100 border-b border-gray-300 text-xs font-semibold uppercase tracking-wider text-gray-600">
+            <th class="py-2.5 px-3 border-r border-gray-200 w-24">Date</th>
+            <th class="py-2.5 px-3 border-r border-gray-200">Description</th>
+            <th class="py-2.5 px-3 border-r border-gray-200 text-right w-40">Income ($)</th>
+            <th class="py-2.5 px-3 border-r border-gray-200 text-right w-40">Expenses ($)</th>
+            <th class="py-2.5 px-3 text-right w-32">Running Net ($)</th>
+            <th class="no-print py-2.5 px-2 text-center w-10"></th>
+          </tr>
+        </thead>
+        <tbody id="tableBody" class="divide-y divide-gray-200 text-sm">
+          <!-- Rows rendered here -->
+        </tbody>
+        <tfoot>
+          <tr class="bg-gray-50 border-t-2 border-gray-300 font-semibold text-sm text-gray-900">
+            <td colspan="2" class="py-2.5 px-3 border-r border-gray-200 text-right text-xs uppercase tracking-wider text-gray-600">
+              Total (USD)
+            </td>
+            <td id="footIncome" class="py-2.5 px-3 border-r border-gray-200 text-right text-emerald-700">$0.00</td>
+            <td id="footExpense" class="py-2.5 px-3 border-r border-gray-200 text-right text-rose-700">$0.00</td>
+            <td id="footNet" class="py-2.5 px-3 text-right font-bold text-gray-900">$0.00</td>
+            <td class="no-print"></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'simple_brand_table_usd_v1';
+      const now = new Date();
+      const defaultMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+
+      let state = {
+        brand: 'Biztarting',
+        customBrand: '',
+        month: defaultMonth,
+        rate: 92.94, // Default INR per 1 USD
+        sheets: {}   // `${brand}__${month}` -> { goal: 0, rows: [] }
+      };
+
+      const brandSelect = document.getElementById('brandSelect');
+      const customBrandInput = document.getElementById('customBrandInput');
+      const monthInput = document.getElementById('monthInput');
+      const goalInput = document.getElementById('goalInput');
+      const rateInput = document.getElementById('rateInput');
+      const refreshRateBtn = document.getElementById('refreshRateBtn');
+      const rateStatus = document.getElementById('rateStatus');
+      const downloadBtn = document.getElementById('downloadBtn');
+      const clearBtn = document.getElementById('clearBtn');
+
+      const sheetTitle = document.getElementById('sheetTitle');
+      const sheetSubtitle = document.getElementById('sheetSubtitle');
+      const sumGoal = document.getElementById('sumGoal');
+      const sumIncome = document.getElementById('sumIncome');
+      const sumExpense = document.getElementById('sumExpense');
+      const sumNet = document.getElementById('sumNet');
+
+      const rowDate = document.getElementById('rowDate');
+      const rowDesc = document.getElementById('rowDesc');
+      const rowType = document.getElementById('rowType');
+      const rowCurrency = document.getElementById('rowCurrency');
+      const rowAmount = document.getElementById('rowAmount');
+      const addRowBtn = document.getElementById('addRowBtn');
+
+      const tableBody = document.getElementById('tableBody');
+      const footIncome = document.getElementById('footIncome');
+      const footExpense = document.getElementById('footExpense');
+      const footNet = document.getElementById('footNet');
+
+      // Set default date input to today
+      rowDate.value = now.toISOString().split('T')[0];
+
+      function formatUSD(amount) {
+        const num = Number(amount) || 0;
+        const sign = num < 0 ? '-' : '';
+        return `${sign}$${Math.abs(num).toLocaleString('en-US', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        })}`;
+      }
+
+      function formatINR(amount) {
+        const num = Number(amount) || 0;
+        return `₹${num.toLocaleString('en-IN', {
+          minimumFractionDigits: 0,
+          maximumFractionDigits: 2
+        })}`;
+      }
+
+      function formatCellAmount(row, currentRate) {
+        const rate = currentRate > 0 ? currentRate : 92.94;
+        if (row.currency === 'INR' && row.originalAmount != null) {
+          const usdVal = row.originalAmount / rate;
+          return `${formatUSD(usdVal)} <span class="text-xs text-gray-500 font-normal">(${formatINR(row.originalAmount)})</span>`;
+        }
+        return formatUSD(row.amountUSD ?? row.amount ?? 0);
+      }
+
+      function getRowUSD(row, currentRate) {
+        const rate = currentRate > 0 ? currentRate : 92.94;
+        if (row.currency === 'INR' && row.originalAmount != null) {
+          return row.originalAmount / rate;
+        }
+        return Number(row.amountUSD ?? row.amount ?? 0);
+      }
+
+      function formatMonthLabel(ym) {
+        if (!ym) return '';
+        const [y, m] = ym.split('-');
+        const date = new Date(Number(y), Number(m) - 1, 1);
+        return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      }
+
+      function formatShortDate(dateStr) {
+        if (!dateStr) return '—';
+        const parts = dateStr.split('-');
+        if (parts.length !== 3) return dateStr;
+        const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        return d.toLocaleDateString('en-US', { day: '2-digit', month: 'short' });
+      }
+
+      function getActiveBrand() {
+        if (state.brand === 'Custom') {
+          return state.customBrand.trim() || 'Custom Brand';
+        }
+        return state.brand;
+      }
+
+      function getSheetKey() {
+        return `${getActiveBrand()}__${state.month}`;
+      }
+
+      function getCurrentSheet() {
+        const key = getSheetKey();
+        if (!state.sheets[key]) {
+          state.sheets[key] = { goal: 0, rows: [] };
+        }
+        return state.sheets[key];
+      }
+
+      function save() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      async function fetchLiveRate() {
+        refreshRateBtn.classList.add('animate-spin');
+        rateStatus.textContent = '...';
+        rateStatus.className = 'text-[10px] font-medium text-gray-400';
+
+        const sources = [
+          async () => {
+            const res = await fetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json', { cache: 'no-store' });
+            if (!res.ok) throw new Error('jsDelivr failed');
+            const data = await res.json();
+            return data?.usd?.inr;
+          },
+          async () => {
+            const res = await fetch('https://open.er-api.com/v6/latest/USD', { cache: 'no-store' });
+            if (!res.ok) throw new Error('OpenER failed');
+            const data = await res.json();
+            return data?.rates?.INR;
+          },
+          async () => {
+            const res = await fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=INR', { cache: 'no-store' });
+            if (!res.ok) throw new Error('Frankfurter failed');
+            const data = await res.json();
+            return data?.rates?.INR;
+          }
+        ];
+
+        let fetchedRate = null;
+        for (const fetchFn of sources) {
+          try {
+            const rate = await fetchFn();
+            if (rate && Number(rate) > 0) {
+              fetchedRate = Number(Number(rate).toFixed(2));
+              break;
+            }
+          } catch (e) {}
+        }
+
+        if (fetchedRate) {
+          state.rate = fetchedRate;
+          save();
+          render();
+          rateStatus.textContent = 'LIVE';
+          rateStatus.className = 'text-[10px] font-semibold text-emerald-600';
+        } else {
+          if (state.rate === 85) {
+            state.rate = 92.94;
+            save();
+            render();
+          }
+          rateStatus.textContent = 'MANUAL';
+          rateStatus.className = 'text-[10px] font-medium text-amber-600';
+        }
+
+        refreshRateBtn.classList.remove('animate-spin');
+      }
+
+      function load() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            state = { ...state, ...parsed };
+          }
+        } catch (e) {}
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function render() {
+        const brandName = getActiveBrand();
+        const sheet = getCurrentSheet();
+        const currentRate = Number(state.rate) > 0 ? Number(state.rate) : 92.94;
+
+        brandSelect.value = state.brand;
+        if (state.brand === 'Custom') {
+          customBrandInput.classList.remove('hidden');
+          customBrandInput.value = state.customBrand;
+        } else {
+          customBrandInput.classList.add('hidden');
+        }
+
+        monthInput.value = state.month;
+        goalInput.value = sheet.goal ? sheet.goal : '';
+        rateInput.value = currentRate;
+
+        sheetTitle.textContent = brandName;
+        sheetSubtitle.textContent = `${formatMonthLabel(state.month)} • Monthly Ledger (1 USD = ₹${currentRate})`;
+
+        tableBody.innerHTML = '';
+        let totalIncome = 0;
+        let totalExpense = 0;
+        let runningNet = 0;
+
+        if (sheet.rows.length === 0) {
+          const emptyRow = document.createElement('tr');
+          emptyRow.innerHTML = `
+            <td colspan="6" class="py-8 px-4 text-center text-sm text-gray-400">
+              No entries yet for ${escapeHtml(brandName)} in ${formatMonthLabel(state.month)}. Add an income or expense row above.
+            </td>
+          `;
+          tableBody.appendChild(emptyRow);
+        } else {
+          sheet.rows.forEach((row, index) => {
+            const usdAmount = getRowUSD(row, currentRate);
+
+            if (row.type === 'income') {
+              totalIncome += usdAmount;
+              runningNet += usdAmount;
+            } else {
+              totalExpense += usdAmount;
+              runningNet -= usdAmount;
+            }
+
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-gray-50/70 transition-colors';
+
+            const incomeCell = row.type === 'income' ? formatCellAmount(row, currentRate) : '—';
+            const expenseCell = row.type === 'expense' ? formatCellAmount(row, currentRate) : '—';
+            const netClass = runningNet < 0 ? 'text-rose-700' : 'text-gray-900';
+
+            tr.innerHTML = `
+              <td class="py-2.5 px-3 border-r border-gray-200 text-gray-600 whitespace-nowrap">${formatShortDate(row.date)}</td>
+              <td class="py-2.5 px-3 border-r border-gray-200 font-medium text-gray-900">${escapeHtml(row.desc)}</td>
+              <td class="py-2.5 px-3 border-r border-gray-200 text-right font-medium text-emerald-700 whitespace-nowrap">${incomeCell}</td>
+              <td class="py-2.5 px-3 border-r border-gray-200 text-right font-medium text-rose-700 whitespace-nowrap">${expenseCell}</td>
+              <td class="py-2.5 px-3 text-right font-semibold ${netClass} whitespace-nowrap">${formatUSD(runningNet)}</td>
+              <td class="no-print py-2 px-2 text-center">
+                <button
+                  type="button"
+                  data-del="${index}"
+                  title="Remove row"
+                  class="text-gray-400 hover:text-rose-600 text-xs font-bold px-1.5 py-0.5 rounded cursor-pointer"
+                >
+                  ✕
+                </button>
+              </td>
+            `;
+            tableBody.appendChild(tr);
+          });
+        }
+
+        const netProfit = totalIncome - totalExpense;
+
+        sumGoal.textContent = formatUSD(sheet.goal || 0);
+        sumIncome.textContent = formatUSD(totalIncome);
+        sumExpense.textContent = formatUSD(totalExpense);
+        sumNet.textContent = formatUSD(netProfit);
+        sumNet.className = `text-base font-bold ${netProfit < 0 ? 'text-rose-700' : netProfit > 0 ? 'text-emerald-700' : 'text-gray-900'}`;
+
+        footIncome.textContent = formatUSD(totalIncome);
+        footExpense.textContent = formatUSD(totalExpense);
+        footNet.textContent = formatUSD(netProfit);
+        footNet.className = `py-2.5 px-3 text-right font-bold ${netProfit < 0 ? 'text-rose-700' : netProfit > 0 ? 'text-emerald-700' : 'text-gray-900'}`;
+
+        document.title = `${brandName} - ${formatMonthLabel(state.month)} Ledger`;
+      }
+
+      function handleAddRow() {
+        const desc = rowDesc.value.trim();
+        const rawAmount = parseFloat(rowAmount.value);
+        if (!desc || isNaN(rawAmount) || rawAmount <= 0) {
+          if (!desc) rowDesc.focus();
+          else rowAmount.focus();
+          return;
+        }
+
+        const currency = rowCurrency.value;
+        const rate = Number(state.rate) > 0 ? Number(state.rate) : 92.94;
+        const amountUSD = currency === 'INR' ? rawAmount / rate : rawAmount;
+
+        const sheet = getCurrentSheet();
+        sheet.rows.push({
+          date: rowDate.value || now.toISOString().split('T')[0],
+          desc: desc,
+          type: rowType.value,
+          currency: currency,
+          originalAmount: rawAmount,
+          amountUSD: amountUSD
+        });
+
+        rowDesc.value = '';
+        rowAmount.value = '';
+        rowDesc.focus();
+
+        save();
+        render();
+      }
+
+      // Event Listeners
+      brandSelect.addEventListener('change', () => {
+        state.brand = brandSelect.value;
+        save();
+        render();
+      });
+
+      customBrandInput.addEventListener('input', () => {
+        state.customBrand = customBrandInput.value;
+        save();
+        render();
+      });
+
+      monthInput.addEventListener('change', () => {
+        if (monthInput.value) {
+          state.month = monthInput.value;
+          save();
+          render();
+        }
+      });
+
+      goalInput.addEventListener('input', () => {
+        const sheet = getCurrentSheet();
+        const val = parseFloat(goalInput.value);
+        sheet.goal = isNaN(val) || val < 0 ? 0 : val;
+        save();
+        render();
+      });
+
+      rateInput.addEventListener('input', () => {
+        const val = parseFloat(rateInput.value);
+        if (!isNaN(val) && val > 0) {
+          state.rate = val;
+          rateStatus.textContent = 'MANUAL';
+          rateStatus.className = 'text-[10px] font-medium text-amber-600';
+          save();
+          render();
+        }
+      });
+
+      refreshRateBtn.addEventListener('click', () => {
+        fetchLiveRate();
+      });
+
+      addRowBtn.addEventListener('click', handleAddRow);
+
+      [rowDate, rowDesc, rowAmount].forEach((inputEl) => {
+        inputEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            handleAddRow();
+          }
+        });
+      });
+
+      tableBody.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-del]');
+        if (!btn) return;
+        const idx = Number(btn.getAttribute('data-del'));
+        const sheet = getCurrentSheet();
+        sheet.rows.splice(idx, 1);
+        save();
+        render();
+      });
+
+      clearBtn.addEventListener('click', () => {
+        const sheet = getCurrentSheet();
+        if (sheet.rows.length === 0 && !sheet.goal) return;
+        if (clearBtn.dataset.armed === 'true') {
+          sheet.rows = [];
+          sheet.goal = 0;
+          clearBtn.dataset.armed = 'false';
+          clearBtn.textContent = 'Clear';
+          save();
+          render();
+        } else {
+          clearBtn.dataset.armed = 'true';
+          clearBtn.textContent = 'Sure?';
+          setTimeout(() => {
+            clearBtn.dataset.armed = 'false';
+            clearBtn.textContent = 'Clear';
+          }, 2500);
+        }
+      });
+
+      downloadBtn.addEventListener('click', () => {
+        window.print();
+      });
+
+      load();
+      render();
+      fetchLiveRate();
+    })();
+  </script>
+</body>
+</html>
