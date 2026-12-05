@@ -164,12 +164,21 @@
 
     <!-- Simple Inline Add-Row Bar (Hidden in PDF) -->
     <div id="addRowBar" class="no-print grid grid-cols-1 sm:grid-cols-12 gap-2 mb-4 bg-gray-50 p-2.5 rounded-lg border border-gray-200">
-      <div class="sm:col-span-2">
+      <!-- Compact Date Input with Spacious Checkbox Beside It -->
+      <div class="sm:col-span-2 flex items-center gap-2.5">
         <input
           type="date"
           id="rowDate"
           aria-label="Date"
-          class="w-full rounded border border-gray-300 bg-white px-2.5 py-1.5 text-sm text-gray-800 focus:outline-none focus:ring-1 focus:ring-gray-900"
+          class="w-28 shrink-0 rounded border border-gray-300 bg-white px-2 py-1.5 text-xs text-gray-800 focus:outline-none focus:ring-1 focus:ring-gray-900 disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed"
+        />
+        <input
+          type="checkbox"
+          id="includeDateCheckbox"
+          checked
+          title="Include date in entry"
+          aria-label="Include date in entry"
+          class="w-4 h-4 rounded border-gray-300 accent-gray-900 cursor-pointer shrink-0"
         />
       </div>
 
@@ -286,6 +295,7 @@
       const sumExpense = document.getElementById('sumExpense');
       const sumNet = document.getElementById('sumNet');
 
+      const includeDateCheckbox = document.getElementById('includeDateCheckbox');
       const rowDate = document.getElementById('rowDate');
       const rowDesc = document.getElementById('rowDesc');
       const rowType = document.getElementById('rowType');
@@ -300,6 +310,19 @@
 
       // Set default date input to today
       rowDate.value = now.toISOString().split('T')[0];
+
+      // Toggle date input disabled/visual state based on checkbox
+      function syncDateInputState() {
+        rowDate.disabled = !includeDateCheckbox.checked;
+        if (!includeDateCheckbox.checked) {
+          rowDate.classList.add('opacity-40');
+        } else {
+          rowDate.classList.remove('opacity-40');
+        }
+      }
+
+      includeDateCheckbox.addEventListener('change', syncDateInputState);
+      syncDateInputState();
 
       function formatUSD(amount) {
         const num = Number(amount) || 0;
@@ -550,10 +573,13 @@
         const currency = rowCurrency.value;
         const rate = Number(state.rate) > 0 ? Number(state.rate) : 92.94;
         const amountUSD = currency === 'INR' ? rawAmount / rate : rawAmount;
+        const entryDate = includeDateCheckbox.checked
+          ? (rowDate.value || now.toISOString().split('T')[0])
+          : '';
 
         const sheet = getCurrentSheet();
         sheet.rows.push({
-          date: rowDate.value || now.toISOString().split('T')[0],
+          date: entryDate,
           desc: desc,
           type: rowType.value,
           currency: currency,
